@@ -1,0 +1,43 @@
+rules_version = '2';
+// Quy tắc bảo mật Firestore. Dán nội dung file này vào Firebase Console > Firestore > Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isLibrarian() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'librarian';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isLibrarian());
+      // Tự đăng ký chỉ được làm độc giả
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'reader';
+      // Độc giả tự sửa thông tin nhưng không được đổi vai trò / trạng thái khóa
+      allow update: if isLibrarian()
+        || (request.auth.uid == uid
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.status == resource.data.status);
+    }
+
+    match /books/{id} {
+      allow read: if signedIn();
+      allow write: if isLibrarian();
+    }
+
+    match /categories/{id} {
+      allow read: if signedIn();
+      allow write: if isLibrarian();
+    }
+
+    match /borrows/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isLibrarian());
+      // Độc giả chỉ được tạo phiếu "chờ duyệt" cho chính mình
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isLibrarian();
+    }
+  }
+}

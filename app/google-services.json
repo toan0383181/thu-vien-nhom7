@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "166402165309",
+    "project_id": "thuviennhom7-5945c",
+    "storage_bucket": "thuviennhom7-5945c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:166402165309:android:64be248f0ea64cd0f8b854",
+        "android_client_info": {
+          "package_name": "com.nhom7.library"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlLcDpvLzwPRQTe5Oq1xK5_98jcPJ8_pI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
